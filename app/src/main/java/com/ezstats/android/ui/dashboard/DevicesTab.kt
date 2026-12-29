@@ -197,7 +197,7 @@ private fun buildRows(state: StateData, banner: String?, collapsed: Set<String>,
             DashRow.Summary(
                 heating = state.devices.count { it.isHeating },
                 cooling = state.devices.count { it.isCooling },
-                alerts = state.devices.count { it.attention.isNotEmpty() || it.cold?.doorOpen == true },
+                alerts = state.devices.count { it.attention.isNotEmpty() || it.cold?.doorOpen == true || (it.powered && it.oven?.doorOpen == true) },
                 devices = state.devices.size,
             ),
         )

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.HeatPump
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Microwave
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Pool
 import androidx.compose.material.icons.rounded.Sensors
@@ -97,6 +98,8 @@ val TYPE_NAME = mapOf(
     "deep_freezer" to "Deep freezer",
     "refrigerator" to "Refrigerator",
     "mini_fridge" to "Mini fridge",
+    "oven" to "Oven",
+    "convection_oven" to "Convection oven",
     "air" to "Air vent",
     "water" to "Water vent",
     "thermometer" to "Thermometer",
@@ -199,6 +202,7 @@ fun deviceIcon(d: Device): ImageVector = when (d.type) {
     "dehumidifier", "humidifier", "hygrometer", "humidity_sensor" -> Icons.Rounded.WaterDrop
     "air_purifier", "air_monitor", "air_sensor", "air", "wind_sensor" -> Icons.Rounded.Air
     "fridge", "refrigerator", "mini_fridge" -> Icons.Rounded.Kitchen
+    "oven", "convection_oven" -> Icons.Rounded.Microwave
     "deep_freezer" -> Icons.Rounded.AcUnit
     "water" -> Icons.Rounded.Waves
     "sensor_hub" -> Icons.Rounded.Hub
@@ -207,6 +211,56 @@ fun deviceIcon(d: Device): ImageVector = when (d.type) {
     "settings_panel" -> Icons.Rounded.Settings
     "thermometer", "temperature_sensor", "thermo_hygrometer", "temperature_humidity_sensor" -> Icons.Rounded.DeviceThermostat
     else -> if (d.isThermostat) Icons.Rounded.Thermostat else Icons.Rounded.Sensors
+}
+
+// --- ovens (EZVac-NEXT) -------------------------------------------------------------------------------------------
+
+// EZVac-NEXT's own numbers: an oven's range, and how far below its target it still counts as preheating.
+const val OVEN_MIN_F = 200
+const val OVEN_MAX_F = 500
+private const val OVEN_PREHEATING_BELOW_F = 25
+
+/** The next oven target up or down, in °F: the next 25 °F, as in game, or the next 10 °C. */
+fun ovenStepF(f: Int, direction: Int, units: UnitFmt): Int {
+    val size = if (units.celsius) 10 else 25
+    val shown = units.show(f.toDouble()).roundToInt()
+    val next = (if (direction > 0) Math.floorDiv(shown, size) + 1 else Math.floorDiv(shown - 1, size)) * size
+    return (if (units.celsius) (next * 9.0 / 5 + 32).roundToInt() else next).coerceIn(OVEN_MIN_F, OVEN_MAX_F)
+}
+
+/** Its element is on and it is still well below its target. */
+fun ovenPreheating(d: Device): Boolean =
+    d.powered && d.state == "running" && d.insideF != null && d.setpoint != null && d.insideF < d.setpoint - OVEN_PREHEATING_BELOW_F
+
+/**
+ * What an oven is doing, in the words of its sign in game. Its "running" only means the element is on, and a hot oven
+ * mostly bakes with it off, so this goes by the food and the temperature instead.
+ */
+fun ovenStatus(d: Device): String = when {
+    !d.powered -> "Off"
+    d.oven?.doorOpen == true -> "Door open"
+    ovenPreheating(d) -> "Preheating"
+    d.oven?.baking == true -> "Baking"
+    else -> "Ready"
+}
+
+/** Food that is baking, or half-baked food waiting for the oven to be hot again: "Baking", "Baking paused", or null for neither. */
+fun ovenFood(d: Device): String? {
+    val oven = d.oven ?: return null
+    return if (oven.baking) "Baking" else if (oven.progress > 0) "Baking paused" else null
+}
+
+/** The line under the temperature on an oven's tile. */
+fun ovenLine(d: Device, units: UnitFmt): String {
+    val target = d.setpoint?.let { units.wholeF(it) }
+    val food = ovenFood(d)
+    return when {
+        d.oven?.doorOpen == true -> "Door open"
+        !d.powered -> "Off"
+        ovenPreheating(d) -> "Preheating to $target"
+        food != null -> "$food · ${((d.oven?.progress ?: 0.0).coerceIn(0.0, 1.0) * 100).toInt()}%"
+        else -> if (target != null) "Ready · $target" else "Ready"
+    }
 }
 
 /** "Good evening": the dashboard's greeting. */

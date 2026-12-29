@@ -88,6 +88,16 @@ data class Cold(
     val chillerF: Double?,
 )
 
+/** What an oven adds to a unit (EZVac-NEXT, EZStats 0.8.3+). Its inside and target are the unit's own. */
+@Immutable
+data class Oven(
+    /** Something in it is baking right now. A hot oven mostly bakes with its element off, so this isn't the unit's state. */
+    val baking: Boolean,
+    /** How far the food in it has baked, 0 to 1; kept while the oven is too cool to bake. */
+    val progress: Double,
+    val doorOpen: Boolean,
+)
+
 /** One finished heating or cooling run of a thermostat, in epoch milliseconds. */
 @Immutable
 data class Run(val mode: String, val startedAt: Long, val endedAt: Long)
@@ -156,6 +166,7 @@ data class Device(
     val fanSpeed: String? = null,
     val insideF: Double? = null,
     val cold: Cold? = null,
+    val oven: Oven? = null,
     // instruments
     val links: Int = 0,
     val reading: Reading? = null,
@@ -167,11 +178,12 @@ data class Device(
     val isThermostat get() = kind == "thermostat"
     val isCar get() = kind == "car"
     val isFridge get() = kind == "unit" && type in FRIDGE_TYPES
+    val isOven get() = kind == "unit" && type in OVEN_TYPES
     val isHumidityUnit get() = kind == "unit" && (type == "dehumidifier" || type == "humidifier")
     val isPurifier get() = kind == "unit" && type == "air_purifier"
 
     /** Whether tapping the device opens it full screen. */
-    val opensDetail get() = isThermostat || isCar || isFridge || isHumidityUnit || isPurifier
+    val opensDetail get() = isThermostat || isCar || isFridge || isOven || isHumidityUnit || isPurifier
 
     /** A thermostat (or a vehicle's climate control) actively heating or cooling. */
     val isHeating get() = (isThermostat || isCar) && enabled && mode == "heating"
@@ -179,6 +191,7 @@ data class Device(
 
     companion object {
         val FRIDGE_TYPES = setOf("fridge", "deep_freezer", "refrigerator", "mini_fridge")
+        val OVEN_TYPES = setOf("oven", "convection_oven")
     }
 }
 

@@ -200,6 +200,7 @@ fun DetailOverlay(
                 d.isThermostat -> ThermostatScreen(vm, d, state, snackbar, onClose)
                 d.isCar -> CarScreen(vm, d, state, snackbar, onClose)
                 d.isFridge -> FridgeScreen(vm, d, state, snackbar, onClose)
+                d.isOven -> OvenScreen(vm, d, state, snackbar, onClose)
                 d.isHumidityUnit || d.isPurifier -> UnitScreen(vm, d, state, snackbar, onClose)
             }
         }

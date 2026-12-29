@@ -68,6 +68,8 @@ import com.ezstats.android.ui.common.carModeName
 import com.ezstats.android.ui.common.deviceIcon
 import com.ezstats.android.ui.common.deviceName
 import com.ezstats.android.ui.common.deviceWhere
+import com.ezstats.android.ui.common.ovenLine
+import com.ezstats.android.ui.common.ovenStatus
 import com.ezstats.android.ui.common.skyIcon
 import com.ezstats.android.ui.common.typeName
 import com.ezstats.android.ui.detail.MiniDial
@@ -92,6 +94,12 @@ fun deviceTone(d: Device): Tone = when {
         d.mode == "heating" -> Tone.HEAT
         d.mode == "cooling" -> Tone.COOL
         else -> Tone.GOOD
+    }
+    d.isOven -> when (ovenStatus(d)) {
+        "Off" -> Tone.NEUTRAL
+        "Door open" -> Tone.WARN
+        "Ready" -> Tone.GOOD
+        else -> Tone.HEAT
     }
     d.kind == "unit" -> when {
         !d.powered -> Tone.NEUTRAL
@@ -118,6 +126,7 @@ fun deviceStatus(d: Device): String = when {
         d.running -> when (d.mode) { "heating" -> "Heating"; "cooling" -> "Cooling"; else -> "Running" }
         else -> "Idle"
     }
+    d.isOven -> ovenStatus(d)
     d.kind == "unit" -> when {
         !d.powered -> "Off"
         d.cold?.defrosting == true -> "Defrosting"
@@ -357,6 +366,7 @@ private fun compactValue(d: Device, units: UnitFmt): Pair<String, String> {
         d.isFridge -> units.whole(d.insideF) to (
             if (d.cold?.doorOpen == true) "Door open" else d.setpoint?.let { "Target ${units.wholeF(it)}" } ?: "Inside"
             )
+        d.isOven -> units.whole(d.insideF) to ovenLine(d, units)
         d.kind == "instrument" && r != null -> when {
             r.tempF != null -> "${units.one(r.tempF)}°" to listOfNotNull(r.humidity?.let { "${it.roundToInt()}% humidity" }, r.weather).joinToString(" · ")
             r.humidity != null -> "${r.humidity.roundToInt()}%" to "Humidity"

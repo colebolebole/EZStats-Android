@@ -12,6 +12,9 @@ import com.ezstats.android.data.Station
 import com.ezstats.android.data.Wind
 import com.ezstats.android.ui.common.UnitFmt
 import com.ezstats.android.ui.common.deviceWhere
+import com.ezstats.android.ui.common.ovenFood
+import com.ezstats.android.ui.common.ovenLine
+import com.ezstats.android.ui.common.ovenStepF
 import com.ezstats.android.ui.common.typeName
 import com.ezstats.android.ui.dashboard.deviceStatus
 import com.ezstats.android.ui.dashboard.deviceTone
@@ -376,6 +379,71 @@ class UiLogicTest {
         assertEquals(60.0 to 85.0, targetRange(parked)) // none sent: the usual one
         val odd = car.copy(car = car.car!!.copy(minTargetF = 70.0, maxTargetF = 70.0))
         assertEquals(60.0 to 85.0, targetRange(odd))
+    }
+
+    private val ovenState = """
+        {"player":"Steve","weatherTab":false,"state":{"generatedAt":1800000000000,"units":"F","writable":true,
+         "devices":[
+          {"key":"o1","kind":"unit","type":"oven","label":"","world":"world","x":1,"y":64,"z":2,"home":"","powered":true,
+           "state":"idle","setpoint":425,"tank":0,"insideF":421.5,"oven":{"baking":true,"progress":0.625,"doorOpen":false}},
+          {"key":"o2","kind":"unit","type":"convection_oven","label":"","world":"world","x":1,"y":64,"z":4,"home":"","powered":false,
+           "state":"off","setpoint":350,"tank":0,"insideF":70,"oven":{"baking":false,"doorOpen":false}}
+         ]}}
+    """
+
+    @Test
+    fun anOvenIsReadAndOpensFullScreen() {
+        val (oven, convection) = com.ezstats.android.data.parseState(ovenState).devices
+        assertTrue(oven.isOven && convection.isOven)
+        assertTrue(oven.opensDetail && convection.opensDetail)
+        assertFalse(oven.isFridge)
+        assertEquals("Oven", typeName(oven))
+        assertEquals("Convection oven", typeName(convection))
+        assertEquals(425, oven.setpoint)
+        assertEquals(421.5, oven.insideF!!, 0.0)
+        assertEquals(0.625, oven.oven!!.progress, 0.0)
+        assertEquals("no progress sent is none", 0.0, convection.oven!!.progress, 0.0)
+    }
+
+    @Test
+    fun anOvenSaysWhatItsSignInGameSays() {
+        val f = UnitFmt(false)
+        val (oven, off) = com.ezstats.android.data.parseState(ovenState).devices
+        fun check(d: Device, status: String, tone: Tone, line: String) {
+            assertEquals(status, deviceStatus(d))
+            assertEquals(tone, deviceTone(d))
+            assertEquals(line, ovenLine(d, f))
+        }
+        check(oven, "Baking", Tone.HEAT, "Baking · 62%") // though its element is off just now
+        check(off, "Off", Tone.NEUTRAL, "Off")
+        check(oven.copy(oven = oven.oven!!.copy(doorOpen = true)), "Door open", Tone.WARN, "Door open")
+        // Preheating is more than 25 °F below the target with the element on; half-baked food keeps its progress.
+        val cool = oven.copy(state = "running", insideF = 399.0, oven = oven.oven!!.copy(baking = false))
+        check(cool, "Preheating", Tone.HEAT, "Preheating to 425°F")
+        assertEquals("Baking paused", ovenFood(cool))
+        assertEquals("Ready", deviceStatus(cool.copy(insideF = 400.0)))
+        val empty = oven.copy(oven = oven.oven!!.copy(baking = false, progress = 0.0))
+        check(empty, "Ready", Tone.GOOD, "Ready · 425°F")
+        assertNull(ovenFood(empty))
+    }
+
+    @Test
+    fun anOvensTargetMovesInItsOwnStepsWithinItsRange() {
+        val f = UnitFmt(false)
+        assertEquals(450, ovenStepF(425, 1, f))
+        assertEquals(400, ovenStepF(425, -1, f))
+        assertEquals(450, ovenStepF(430, 1, f)) // to the next step, not 25 on
+        assertEquals(425, ovenStepF(430, -1, f))
+        assertEquals(500, ovenStepF(500, 1, f))
+        assertEquals(200, ovenStepF(200, -1, f))
+        val c = UnitFmt(true)
+        assertEquals("190°C", c.wholeF(ovenStepF(356, 1, c))) // 180 °C
+        assertEquals("170°C", c.wholeF(ovenStepF(356, -1, c)))
+        assertEquals(500, ovenStepF(500, 1, c))
+        assertEquals(200, ovenStepF(212, -1, c))
+        // Every 10 °C step up from the bottom moves, and lands on a round number, until the top.
+        var t = 200
+        while (t < 500) { val n = ovenStepF(t, 1, c); assertTrue(n > t); assertEquals(0, c.show(n.toDouble()).let { Math.round(it) % 10 }.toInt()); t = n }
     }
 
     @Test

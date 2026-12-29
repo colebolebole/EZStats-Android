@@ -84,6 +84,9 @@ private fun parseDevice(o: JSONObject, generatedAt: Long): Device {
             chillerF = it.dbl("chillerF"),
         )
     }
+    val oven = o.optJSONObject("oven")?.let {
+        Oven(baking = it.flag("baking"), progress = it.dbl("progress") ?: 0.0, doorOpen = it.flag("doorOpen"))
+    }
     val reading = o.optJSONObject("reading")?.let {
         Reading(
             tempF = it.dbl("tempF"),
@@ -150,6 +153,7 @@ private fun parseDevice(o: JSONObject, generatedAt: Long): Device {
         fanSpeed = o.strOrNull("fanSpeed"),
         insideF = o.dbl("insideF"),
         cold = cold,
+        oven = oven,
         links = o.optInt("links"),
         reading = reading,
         car = car,

@@ -74,6 +74,11 @@ devices = [
         weather={"station": "s4", "distance": 30}),
     dev("m1", "unit", "mini_fridge", "", "h3", 606, 64, 902, powered=True, state="running", insideF=38.4, setpoint=38,
         cold={"doorOpen": False, "frost": 0.05, "defrosting": False, "autoDefrost": False, "chillerF": 31.0}),
+    # Ovens (EZVac-NEXT, EZStats 0.8.3).
+    dev("o1", "unit", "oven", "Kitchen oven", "h1", 126, 64, -42, powered=True, state="running", insideF=180.0,
+        setpoint=425, tank=0, oven={"baking": False, "progress": 0.4, "doorOpen": False}),
+    dev("o2", "unit", "convection_oven", "", "h2", -822, 112, 344, powered=True, state="idle", insideF=349.0,
+        setpoint=350, tank=0, oven={"baking": False, "progress": 0.0, "doorOpen": True}),
     dev("v1", "vent", "air", "", "", 130, 64, -30),
     dev("w1", "instrument", "wind_sensor", "Roof vane", "", 126, 80, -40,
         reading={"windMs": 6.4, "windLevel": "breezy", "windFrom": "NW"}),
@@ -176,6 +181,13 @@ def tick():
                         if d["remoteSecondsLeft"] == 0:
                             d["remote"] = False
                             d["enabled"] = False
+                elif d.get("oven"):
+                    o, tgt = d["oven"], d["setpoint"] if d["powered"] else 70
+                    d["insideF"] = round(d["insideF"] + max(-4, min(4, tgt - d["insideF"])), 1)
+                    d["state"] = "off" if not d["powered"] else "running" if d["insideF"] < tgt else "idle"
+                    o["baking"] = 0 < o["progress"] < 1 and not o["doorOpen"] and d["insideF"] >= 200
+                    if o["baking"]:
+                        o["progress"] = round(min(1.0, o["progress"] + 0.005), 3)
                 elif d["type"] == "dehumidifier" and d.get("powered"):
                     d["tank"] = min(1.0, round(d.get("tank", 0) + 0.002, 3))
                     d["state"] = "emptying" if d["tank"] >= 1 else "running"
@@ -290,6 +302,8 @@ class Handler(BaseHTTPRequestHandler):
                         d["remote"] = False
                     if a == "mode" and v not in ("auto", "cool", "heat"):
                         return self.send(400, {"error": "Bad request"})
+                if d.get("oven") and a == "setpoint":
+                    v = max(200, min(500, int(v)))
                 if field:
                     d[field] = v
                 elif a == "fridge-setpoint":

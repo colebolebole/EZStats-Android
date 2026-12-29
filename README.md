@@ -6,7 +6,7 @@
 
 <p align="center">
   A native Material 3 Expressive app for your <a href="https://github.com/colebolebole/EZStats">EZStats</a> Minecraft dashboard.<br>
-  Watch and control your <a href="https://github.com/EZvac-Plugin/EZvac">EZvac</a> thermostats, fridges and more, and check the weather, from your phone.
+  Watch and control your <a href="https://github.com/EZvac-Plugin/EZvac">EZvac</a> thermostats, fridges, ovens and more, and check the weather, from your phone.
 </p>
 
 <p align="center">
@@ -49,6 +49,9 @@ latest release, with no information about you or your phone.
   parked where no chunk is loaded (you can still change its settings then). Only the car's owner can change it.
 - **Fridges, freezers and refrigerators** (targets, defrost, auto-defrost, door, frost), **humidifiers and
   dehumidifiers** (target, tank) and **air purifiers** (fan mode, filter, AQI) open full screen too.
+- **Ovens and convection ovens** from [EZVac-NEXT](https://github.com/colebolebole/EZVac-NEXT) open full screen: the
+  temperature inside, the target (200 to 500 °F, in steps of 25 °F or 10 °C), how far the food in it has baked, the door
+  and power. They say whether they are preheating, baking or ready, like their sign in game.
 - **Heat pumps, ACs, furnaces and boilers** switch on and off right on their tile. Thermometers, sensors, monitors and
   vents show their readings.
 - **Organizations, folders and homes:** arrange your devices in a tree (an organization holds folders and homes, a
@@ -117,6 +120,7 @@ leaves out whatever an older one doesn't send.
 | Devices straight in an organization or folder (the **In** list) | EZStats 0.8.1+ |
 | Moving a group to a chosen position in one step (**Position** in Move) | EZStats 0.8.2+ (0.8.0 and 0.8.1 get the same result in two steps) |
 | Vehicle climate controls (cars, boats, aircraft) | EZStats with MTVehicles support (it was on the `mtvehicles-hvac` branch when 2.6.0 was made) and an MTVehicles with its car climate control |
+| Ovens and convection ovens | EZStats 0.8.3+ on EZVac-NEXT (API 1.15) |
 | Sunrise, day, sunset and night on the weather skies (and "Sunny") | EZStats 0.7.4+ (older servers keep a daytime sky) |
 | Controlling devices (otherwise the app is read-only) | EZvac BETA 1.0 Pilot 7+ |
 
