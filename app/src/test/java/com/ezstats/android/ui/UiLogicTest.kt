@@ -15,6 +15,8 @@ import com.ezstats.android.ui.common.deviceWhere
 import com.ezstats.android.ui.common.ovenFood
 import com.ezstats.android.ui.common.ovenLine
 import com.ezstats.android.ui.common.ovenStepF
+import com.ezstats.android.ui.common.purifierLine
+import com.ezstats.android.ui.common.purifierNoReading
 import com.ezstats.android.ui.common.typeName
 import com.ezstats.android.ui.dashboard.deviceStatus
 import com.ezstats.android.ui.dashboard.deviceTone
@@ -444,6 +446,28 @@ class UiLogicTest {
         // Every 10 °C step up from the bottom moves, and lands on a round number, until the top.
         var t = 200
         while (t < 500) { val n = ovenStepF(t, 1, c); assertTrue(n > t); assertEquals(0, c.show(n.toDouble()).let { Math.round(it) % 10 }.toInt()); t = n }
+    }
+
+    @Test
+    fun aPurifierShowsItsAqiWithNobodyNear() {
+        fun purifier(extra: String) = com.ezstats.android.data.parseState(
+            """{"player":"Steve","state":{"generatedAt":1800000000000,"units":"F","writable":true,"devices":[
+              {"key":"p1","kind":"unit","type":"air_purifier","label":"","world":"world","x":1,"y":64,"z":2,"home":"",
+               "powered":true,"state":"running","fanMode":"auto"$extra}]}}""",
+        ).devices.single()
+        // EZVac-NEXT 1.1.1+ sends the reading for an unloaded chunk too.
+        val away = purifier(""","loaded":false,"air":{"aqi":38,"band":"good"}""")
+        assertFalse(away.loaded)
+        assertEquals(38, away.air!!.aqi)
+        assertEquals("Good · fan auto", purifierLine(away))
+        assertNull(purifierNoReading(away))
+        // Older ones don't: say why there is none.
+        val old = purifier(""","loaded":false""")
+        assertEquals("No reading · fan auto", purifierLine(old))
+        assertTrue(purifierNoReading(old)!!.contains("EZVac-NEXT 1.1.1"))
+        // Loaded but not measured yet, or a server that doesn't say whether it is loaded: no reason to give.
+        assertNull(purifierNoReading(purifier(""","loaded":true""")))
+        assertNull(purifierNoReading(purifier("")))
     }
 
     @Test

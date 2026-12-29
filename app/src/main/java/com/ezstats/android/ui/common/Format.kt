@@ -263,6 +263,19 @@ fun ovenLine(d: Device, units: UnitFmt): String {
     }
 }
 
+/** The line under a purifier's AQI on its tile: how good that is (or that there is none) and its fan. */
+fun purifierLine(d: Device): String = listOfNotNull(
+    d.air?.let { BAND[it.band] ?: it.band } ?: "No reading",
+    d.fanMode?.let { "fan $it" },
+).joinToString(" · ")
+
+/**
+ * Why a purifier has no AQI, when that is because nobody is near it: EZvac only sends one for an unloaded chunk from
+ * EZVac-NEXT 1.1.1 on. Null when it has a reading, or is loaded and just hasn't measured yet.
+ */
+fun purifierNoReading(d: Device): String? =
+    if (d.air == null && !d.loaded) "Nobody is near it. Seeing its AQI from afar needs EZVac-NEXT 1.1.1 or newer on the server." else null
+
 /** "Good evening": the dashboard's greeting. */
 fun greeting(hour: Int) = when (hour) {
     in 5..11 -> "Good morning"

@@ -57,6 +57,11 @@ devices = [
               "fridgeSetpointF": 37}),
     dev("p1", "unit", "air_purifier", "", "h1", 123, 64, -38, powered=True, state="running", fanMode="auto",
         fanSpeed="medium", filter=0.62, air={"aqi": 38, "band": "good"}),
+    # Nobody is near these two: EZVac-NEXT 1.1.1+ still sends an AQI, an older EZvac doesn't.
+    dev("p2", "unit", "air_purifier", "Attic purifier", "h1", 420, 80, -38, powered=True, state="running", loaded=False,
+        fanMode="low", fanSpeed="low", filter=0.9, air={"aqi": 61, "band": "moderate"}),
+    dev("p3", "unit", "air_purifier", "Shed purifier", "h1", 520, 70, -38, powered=True, state="idle", loaded=False,
+        fanMode="auto", fanSpeed="low", filter=0.8),
     dev("i1", "instrument", "thermo_hygrometer", "Hall sensor", "h1", 121, 65, -39,
         reading={"tempF": 69.1, "humidity": 42, "weather": "Clear"}),
     dev("t3", "thermostat", "room", "Great hall", "h2", -820, 112, 340, roomF=58.2, targetF=66, mode="heating",

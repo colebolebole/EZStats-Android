@@ -36,6 +36,7 @@ import com.ezstats.android.ui.common.Stepper
 import com.ezstats.android.ui.common.cap
 import com.ezstats.android.ui.common.deviceName
 import com.ezstats.android.ui.common.deviceWhere
+import com.ezstats.android.ui.common.purifierNoReading
 import com.ezstats.android.ui.dashboard.DeviceMenuButton
 import com.ezstats.android.ui.dashboard.deviceStatus
 import com.ezstats.android.ui.dashboard.deviceTone
@@ -113,6 +114,14 @@ fun UnitScreen(vm: EzViewModel, d: Device, state: StateData, snackbar: SnackbarH
                 label = "Air quality",
                 caption = d.air?.let { BAND[it.band] ?: cap(it.band) } ?: "No reading",
             )
+            purifierNoReading(d)?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
         } else {
             val h = d.humidity
             Gauge(

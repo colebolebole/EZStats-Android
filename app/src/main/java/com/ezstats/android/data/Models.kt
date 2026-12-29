@@ -127,6 +127,8 @@ data class Device(
     val nickname: String?,
     val home: String,
     val system: String?,
+    /** False while its chunk is unloaded and EZvac runs it without anybody near (Pilot 8+; true when not said). */
+    val loaded: Boolean = true,
     // thermostat
     val roomF: Double? = null,
     val targetF: Double? = null,

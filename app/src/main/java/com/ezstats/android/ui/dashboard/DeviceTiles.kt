@@ -70,6 +70,7 @@ import com.ezstats.android.ui.common.deviceName
 import com.ezstats.android.ui.common.deviceWhere
 import com.ezstats.android.ui.common.ovenLine
 import com.ezstats.android.ui.common.ovenStatus
+import com.ezstats.android.ui.common.purifierLine
 import com.ezstats.android.ui.common.skyIcon
 import com.ezstats.android.ui.common.typeName
 import com.ezstats.android.ui.detail.MiniDial
@@ -359,10 +360,7 @@ private fun compactValue(d: Device, units: UnitFmt): Pair<String, String> {
             d.setpoint?.let { "target $it%" },
             d.tank?.takeIf { d.type == "dehumidifier" }?.let { "tank ${(it * 100).roundToInt()}%" },
         ).joinToString(" · ").replaceFirstChar { it.uppercase() }
-        d.isPurifier -> (d.air?.let { "AQI ${it.aqi}" } ?: "–") to listOfNotNull(
-            d.air?.let { BAND[it.band] ?: it.band },
-            d.fanMode?.let { "fan $it" },
-        ).joinToString(" · ")
+        d.isPurifier -> (d.air?.let { "AQI ${it.aqi}" } ?: "–") to purifierLine(d)
         d.isFridge -> units.whole(d.insideF) to (
             if (d.cold?.doorOpen == true) "Door open" else d.setpoint?.let { "Target ${units.wholeF(it)}" } ?: "Inside"
             )

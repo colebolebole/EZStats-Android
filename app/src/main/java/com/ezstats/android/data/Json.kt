@@ -125,6 +125,7 @@ private fun parseDevice(o: JSONObject, generatedAt: Long): Device {
         nickname = o.strOrNull("nickname")?.takeIf { it.isNotBlank() },
         home = o.optString("home"),
         system = o.strOrNull("system")?.takeIf { it.isNotBlank() },
+        loaded = o.flag("loaded", true),
         modeMinutes = if (modeSince != null && generatedAt > 0) maxOf(0L, generatedAt - modeSince) / 60_000 else null,
         runs = runs,
         // a car's cabin is its room, so the dial, tile and numbers work as for a thermostat

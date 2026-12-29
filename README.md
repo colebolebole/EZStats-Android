@@ -121,6 +121,7 @@ leaves out whatever an older one doesn't send.
 | Moving a group to a chosen position in one step (**Position** in Move) | EZStats 0.8.2+ (0.8.0 and 0.8.1 get the same result in two steps) |
 | Vehicle climate controls (cars, boats, aircraft) | EZStats with MTVehicles support (it was on the `mtvehicles-hvac` branch when 2.6.0 was made) and an MTVehicles with its car climate control |
 | Ovens and convection ovens | EZStats 0.8.3+ on EZVac-NEXT (API 1.15) |
+| An air purifier's AQI while nobody is near it | EZVac-NEXT 1.1.1+ |
 | Sunrise, day, sunset and night on the weather skies (and "Sunny") | EZStats 0.7.4+ (older servers keep a daytime sky) |
 | Controlling devices (otherwise the app is read-only) | EZvac BETA 1.0 Pilot 7+ |
 
